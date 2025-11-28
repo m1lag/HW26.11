@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW26.11</title>
+</head>
+<body>
+<div id="advice-container"></div>
+
+<label for="user-query">Тема поради:</label>
+<input type="text" id="user-query" placeholder="Введіть тему поради">
+<button onclick="displayAdvice()">Отримати пораду</button>
+
+<script>
+  async function displayAdvice() {
+    const container = document.getElementById("advice-container");
+    const queryInput = document.getElementById("user-query");
+    const userQuery = queryInput.value.trim();
+
+    if (!userQuery) {
+      container.textContent = "Будь ласка, введіть тему для поради.";
+      return;
+    }
+
+    const keywords = userQuery.split(/\s+/);
+    const keyword = keywords[0].toLowerCase();
+
+    try {
+      const response = await fetch(`https://api.adviceslip.com/advice/search/${keyword}`);
+      if (!response.ok) {
+        container.textContent = "Помилка при отриманні даних з API";
+        return;
+      }
+
+      const data = await response.json();
+      if (data.slips && data.slips.length > 0) {
+        container.textContent = data.slips[0].advice;
+      } else {
+        container.textContent = "На жаль, поради за цією темою не знайдено.";
+      }
+    } catch (error) {
+      container.textContent = "Сталася помилка: " + error.message;
+    }
+  }
+</script>
+</body>
+</html>
